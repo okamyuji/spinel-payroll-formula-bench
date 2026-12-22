@@ -1,0 +1,7 @@
+output a
+---
+id,a
+1,2
+3,-
+---
+error: employees:3: invalid integer in a

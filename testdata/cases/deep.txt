@@ -1,0 +1,16 @@
+#空白なしのコメント
+sums = 100 + (10 + (a + 1))
+diffs = 100 - (50 - (a - 1))
+products = 2 * (3 * (a * 5))
+quotients = 1000 / (100 / (a / 2))
+compares = 10 + (8 + (a > 3) * 2)
+mins = 100 + (1 + min(a, 9)) + (1 + min(9, a))
+maxes = 100 + (1 + max(a, 2)) + (1 + max(2, a))
+output sums diffs products quotients compares mins maxes
+---
+id,a
+1,7
+---
+id,month,sums,diffs,products,quotients,compares,mins,maxes
+1,1,118,56,210,30,20,116,116
+1,2,118,56,210,30,20,116,116

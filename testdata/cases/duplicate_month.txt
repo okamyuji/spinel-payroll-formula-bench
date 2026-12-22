@@ -1,0 +1,7 @@
+month = 1
+output month
+---
+id,a
+1,2
+---
+error: rules:1: duplicate name month

@@ -1,0 +1,7 @@
+y = a + nope
+output y
+---
+id,a
+1,2
+---
+error: rules:1: undefined variable nope

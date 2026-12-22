@@ -1,0 +1,7 @@
+build/
+target/
+kotlin/build/
+kotlin/.gradle/
+kotlin/.kotlin/
+docs/superpowers/
+.DS_Store

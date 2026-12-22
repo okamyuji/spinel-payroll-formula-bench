@@ -1,0 +1,7 @@
+a = 1
+output a
+---
+id,a
+1,2
+---
+error: rules:1: duplicate name a

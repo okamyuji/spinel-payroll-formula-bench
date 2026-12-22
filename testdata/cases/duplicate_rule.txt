@@ -1,0 +1,8 @@
+y = 1
+y = 2
+output y
+---
+id,a
+1,2
+---
+error: rules:2: duplicate name y

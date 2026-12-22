@@ -1,0 +1,7 @@
+output a
+---
+id,a
+
+1,2
+---
+error: employees:2: expected 2 columns

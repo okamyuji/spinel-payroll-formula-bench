@@ -1,0 +1,17 @@
+# comment
+
+	m1 = month*010
+bonus=if ( month > 1 , id , 0 )
+  output m1 bonus month
+
+---
+id,x_0
+7,-0
+12,000000000000000012
+
+---
+id,month,m1,bonus,month
+7,1,10,0,1
+7,2,20,7,2
+12,1,10,0,1
+12,2,20,12,2

@@ -1,0 +1,20 @@
+# 料率、等級、税額は計測用の架空の値
+table pension_table 0:88000 93000:98000 107000:110000 122000:126000 138000:142000 155000:160000 175000:180000 195000:200000 210000:220000 230000:240000 250000:260000 270000:280000 290000:300000 310000:320000 330000:340000 350000:360000 370000:380000 395000:410000 425000:440000 455000:470000 485000:500000 515000:530000 545000:560000 575000:590000 605000:620000 635000:650000
+table tax_table 0:0 88000:5 300000:10 500000:20 700000:23
+hourly = base / hours
+overtime = hourly * overtime_hours * 125 / 100
+night = hourly * night_hours * 25 / 100
+absence = hourly * absent_hours
+commute = min(commuting, 150000)
+family = if(dependents > 3, 15000 + (dependents - 3) * 3000, dependents * 5000)
+bonus = if(month / 6 * 6 > month - 1, base * 2, 0)
+gross = base + family + overtime + night + bonus - absence
+standard = lookup(pension_table, gross + commute)
+pension = standard * 915 / 10000
+health = standard * 499 / 10000
+employment = (gross + commute) * 6 / 1000
+social = pension + health + employment
+taxable = max(gross - social - dependents * 31667, 0)
+tax = taxable * lookup(tax_table, taxable) / 100
+net = gross + commute - social - tax
+output gross commute social tax net

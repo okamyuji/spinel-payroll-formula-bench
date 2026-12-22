@@ -1,0 +1,8 @@
+module Payroll
+  class Tree
+    def calculate: (Employees, Integer) -> Array[Integer]
+    def payslip: (Employees, Integer, Integer, Array[Integer]) -> void
+    def evaluate: (Node, Hash[String, Integer]) -> Integer
+    def choose: (Symbol, Integer, Integer) -> Integer
+  end
+end

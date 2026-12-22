@@ -1,0 +1,6 @@
+output id
+---
+id,aB
+1,2
+---
+error: employees:1: invalid column name aB

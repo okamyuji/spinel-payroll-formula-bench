@@ -1,0 +1,10 @@
+big = 461168601842738790 * 20 + 7
+small = 0 - big - 1
+table t 1:1
+bad = lookup(t, big + 1)
+output bad
+---
+id,z
+4,-1
+---
+error: employee 4 month 1: integer overflow in bad

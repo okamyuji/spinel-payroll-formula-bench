@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  security:
+    uses: okamyuji/reusable-workflows/.github/workflows/security-scan.yml@v1
+
+  go:
+    uses: okamyuji/reusable-workflows/.github/workflows/go-ci.yml@v1
+    with:
+      working-directory: go
+
+  rust:
+    uses: okamyuji/reusable-workflows/.github/workflows/rust-ci.yml@v1
+    with:
+      test-command: cargo test --all-targets && cargo test --all-targets --features fnv
+
+  # Spinelをソースからビルドし、全構成が同じ出力を返すことを確かめる
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "4.0"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: "9.9.4"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/spinel
+          key: spinel-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('setup.sh') }}
+      - name: Rubyのテスト
+        run: ruby -w ruby/test_payroll.rb
+      - name: 全構成のビルド
+        run: ./setup.sh
+      - name: Kotlinのテスト
+        run: gradle -p kotlin --console=plain test
+      - name: 共通テストケースの一致
+        run: ./parity.sh
+      - name: 計測用データでの一致
+        run: |
+          ruby gen.rb 2000 > build/employees.csv
+          for engine in tree vm; do
+            ruby ruby/main.rb "$engine" 12 testdata/rules.txt build/employees.csv > build/expected.csv
+            for name in spinel spinel-rbs go rust rust-fnv; do
+              "build/payroll-$name" "$engine" 12 testdata/rules.txt build/employees.csv > build/actual.csv
+              cmp build/expected.csv build/actual.csv
+            done
+            java -cp 'kotlin/build/install/payroll/lib/*' payroll.MainKt "$engine" 12 testdata/rules.txt build/employees.csv > build/actual.csv
+            cmp build/expected.csv build/actual.csv
+          done

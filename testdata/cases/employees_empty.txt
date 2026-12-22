@@ -1,0 +1,5 @@
+output id
+---
+
+---
+error: employees:1: first column must be id

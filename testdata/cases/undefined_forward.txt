@@ -1,0 +1,8 @@
+y = z
+z = 1
+output y
+---
+id,a
+1,2
+---
+error: rules:1: undefined variable z

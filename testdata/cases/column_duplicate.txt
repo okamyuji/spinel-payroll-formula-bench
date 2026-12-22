@@ -1,0 +1,6 @@
+output a
+---
+id,a,a
+1,2,3
+---
+error: employees:1: duplicate name a

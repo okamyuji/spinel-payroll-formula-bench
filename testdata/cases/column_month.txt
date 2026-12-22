@@ -1,0 +1,6 @@
+output id
+---
+id,month
+1,2
+---
+error: employees:1: duplicate name month

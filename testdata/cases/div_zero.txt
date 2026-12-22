@@ -1,0 +1,9 @@
+fine = a / 1
+bad = 10 / (2 - month)
+output bad
+---
+id,a
+5,1
+6,1
+---
+error: employee 5 month 2: division by zero in bad

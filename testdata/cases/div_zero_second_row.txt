@@ -1,0 +1,8 @@
+bad = 10 / a
+output bad
+---
+id,a
+5,1
+6,0
+---
+error: employee 6 month 1: division by zero in bad

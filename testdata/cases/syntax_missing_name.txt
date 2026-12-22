@@ -1,0 +1,8 @@
+x = 1
+= 1
+output x
+---
+id,a
+1,2
+---
+error: rules:2: syntax error
