@@ -71,7 +71,7 @@ module Payroll
     end
 
     def choose(kind, left, right)
-      # Spinelは[left, right].minで毎回配列を作る
+      # ここで[left, right].minを使うと、Spinelは毎回配列を作る
       greater = left > right
       case kind
       when :gt then greater ? 1 : 0

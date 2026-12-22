@@ -60,7 +60,7 @@ module Payroll
       left > right ? 1 : 0
     end
 
-    # Spinelは[left, right].minで毎回配列を作る
+    # ここで[left, right].minを使うと、Spinelは毎回配列を作る
     def smaller(left, right)
       greater = left > right
       greater ? right : left

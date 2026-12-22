@@ -54,13 +54,13 @@ Kotlinの時間にはJVMの起動とJITコンパイルが含まれています�
 | 整数かどうかの検証（[ruby/employees.rb](ruby/employees.rb)の`integer?`） | 正規表現をやめ、`getbyte`で1バイトずつ比べる | 読み込みが200msから66ms（3.0倍） |
 | [ruby/tree.rb](ruby/tree.rb)の`payslip` | 明細ごとにHashを作らず、1つのHashを使い回す | `tree`実装の計算が3251msから1613ms（2.0倍） |
 | [ruby/tree.rb](ruby/tree.rb)の`payslip` | 変数のHashを空の`{}`ではなく`{ 'month' => month }`から作り、値の型を決める | `tree`実装の計算が4685msから3251ms（1.4倍） |
-| `min`と`max`の計算 | `[a, b].min`をやめ、比較で書く。Spinelは`[a, b].min`のたびに配列を作る | `vm`実装の計算が714msから665ms（1.1倍）、最大メモリが608MBから522MB |
+| `min`と`max`の計算 | `[a, b].min`をやめ、比較で書く。このコードではSpinelが`[a, b].min`のたびに配列を作る | `vm`実装の計算が714msから665ms（1.1倍）、最大メモリが608MBから522MB |
 
 Hashの使い回しは`tree`実装を素直な書き方のまま残すため入れていません。ほかの4つはこのリポジトリのコードに入っています。
 
 型シグネチャを`--rbs`で渡すだけでは同じ効果は出ません。空の`{}`のままRBSを渡した場合の計算は4463msで、5%の短縮でした。値を入れて作る書き方にすると型はRBSなしで決まり、`--rbs`を付けても生成されるCは変わりません。
 
-命令を実行する`VM#execute`は1つの長い`case`のままにしています。命令ごとに小さなメソッドへ分けると計算がSpinelで1.3倍、YJITとCRubyで1.7倍に延びました（従業員5万人での値）。
+命令を実行する`VM#execute`は1つの長い`case`のままにしています。命令ごとに小さなメソッドへ分けると計算がSpinelで1.3倍、YJITで1.7倍、CRubyで1.6倍に延びました（従業員5万人での値）。
 
 整数かどうかの検証を`getbyte`に替えるとYJITの読み込みも307msから233msに縮みます。ただし、JITを使わないCRubyでは333msから490msに延びます。
 
@@ -131,7 +131,7 @@ SPINEL_GC_HEADROOM_KB=1024 build/payroll-spinel vm 12 testdata/rules.txt employe
 
 先に型を決めてから上限を付けてください。型が決まらない書き方では計算結果の配列がboxedになり、GCのたびに中身を1つずつたどります。上限を付けてGCの回数が増えると、時間は2.8倍に延びました。
 
-設定ごとの数値は[results/20261222-210804-spinel-tuning/summary.md](results/20261222-210804-spinel-tuning/summary.md)に、コード変更ごとの数値と段階別のメモリは[results/20261222-211200-spinel-code/summary.md](results/20261222-211200-spinel-code/summary.md)にあります。この2つの計測は3回の中央値です。
+設定ごとの数値は[results/20261222-210804-spinel-tuning/summary.md](results/20261222-210804-spinel-tuning/summary.md)に、コード変更ごとの数値と段階別のメモリは[results/20261222-211200-spinel-code/summary.md](results/20261222-211200-spinel-code/summary.md)にあります。設定ごとと変更ごとの表は3回の中央値です。
 
 ## 計算式の仕様
 
