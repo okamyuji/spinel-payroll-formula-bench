@@ -18,7 +18,7 @@ func (e *employees) id(row int) int64 { return e.values[row*len(e.columns)] }
 
 func parseHeader(text string) (*employees, string, error) {
 	header, rows, _ := strings.Cut(text, "\n")
-	e := &employees{columns: strings.Split(strings.TrimSuffix(header, "\r"), ",")}
+	e := &employees{columns: strings.Split(trimLineEnd(header), ",")}
 	if e.columns[0] != "id" {
 		return nil, "", errors.New("employees:1: first column must be id")
 	}
@@ -39,8 +39,7 @@ func (e *employees) loadRows(rows string) error {
 	number := 1
 	for line := range strings.Lines(rows) {
 		number++
-		line = strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
-		fields := strings.Split(line, ",")
+		fields := strings.Split(trimLineEnd(line), ",")
 		if len(fields) != len(e.columns) {
 			return fmt.Errorf("employees:%d: expected %d columns", number, len(e.columns))
 		}
@@ -74,6 +73,13 @@ func isName(s string) bool {
 }
 
 func isNameStart(c byte) bool { return c == '_' || 'a' <= c && c <= 'z' }
+
+// isSpace は計算式で区切りとして扱う文字かどうかを返す。
+func isSpace(c rune) bool { return c == ' ' || c == '\t' }
+
+func trimLineEnd(line string) string {
+	return strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r")
+}
 
 func isDigit(c byte) bool { return '0' <= c && c <= '9' }
 

@@ -4,6 +4,11 @@ module Payroll
   NAME = /\A[a-z_][a-z0-9_]*\z/
   FUNCTIONS = %w[if min max lookup]
 
+  # 改行のあとに残るCRは1つだけ除く
+  def self.split_lines(text)
+    text.each_line.map { |line| line.delete_suffix("\n").delete_suffix("\r") }
+  end
+
   class Node
     attr_reader :op, :value, :name, :a, :b, :c
 
@@ -70,9 +75,9 @@ module Payroll
     end
 
     def parse(text)
-      text.each_line do |line|
+      Payroll.split_lines(text).each do |line|
         @line += 1
-        parse_line(line.chomp)
+        parse_line(line)
       end
       raise Error, "rules: no output" if @program.outputs.empty?
 
@@ -90,7 +95,7 @@ module Payroll
     end
 
     def parse_line(line)
-      words = line.split
+      words = line.scan(/[^ \t]+/)
       return if words.empty? || words[0].start_with?("#")
 
       case words[0]

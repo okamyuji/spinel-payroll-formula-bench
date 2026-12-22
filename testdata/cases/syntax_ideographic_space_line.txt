@@ -1,0 +1,7 @@
+　
+output id
+---
+id
+1
+---
+error: rules:1: syntax error

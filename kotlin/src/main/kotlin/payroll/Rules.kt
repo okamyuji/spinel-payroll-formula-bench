@@ -36,8 +36,7 @@ class Program(val columns: List<String>) {
 }
 
 private val FUNCTIONS = setOf("if", "min", "max", "lookup")
-private val SPACES = Regex("""\s+""")
-private val TOKEN = Regex("""[0-9]+|[a-z_][a-z0-9_]*|\S""")
+private val TOKEN = Regex("""[0-9]+|[a-z_][a-z0-9_]*|[^ \t]""")
 
 class RuleParser(columns: List<String>) {
     private val program = Program(columns)
@@ -60,9 +59,9 @@ class RuleParser(columns: List<String>) {
     private fun syntaxError(): Nothing = fail("syntax error")
 
     private fun parseLine(content: String) {
-        val words = content.trim().split(SPACES)
+        val words = content.split(' ', '\t').filter { it.isNotEmpty() }
         when {
-            words[0].isEmpty() || words[0].startsWith("#") -> return
+            words.isEmpty() || words[0].startsWith("#") -> return
             words[0] == "table" -> parseTable(words.drop(1))
             words[0] == "output" -> parseOutput(words.drop(1))
             else -> parseRule(content)

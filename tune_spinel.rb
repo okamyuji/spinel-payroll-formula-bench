@@ -5,9 +5,9 @@ require "fileutils"
 require_relative "measure"
 
 Dir.chdir(__dir__)
-people = Integer(ARGV[0] || 100_000)
-rounds = Integer(ARGV[1] || 5)
-gc = ->(kilobytes) { { "SPINEL_GC_THRESHOLD_KB" => kilobytes.to_s } }
+people = Integer(ARGV[0] || 200_000)
+rounds = Integer(ARGV[1] || 3)
+headroom = ->(kilobytes) { { "SPINEL_GC_HEADROOM_KB" => kilobytes.to_s } }
 rbs = %w[--rbs ruby/sig]
 
 variants = {
@@ -15,12 +15,12 @@ variants = {
   "-O 3" => [%w[-O 3], {}],
   "--cc \"cc -mcpu=native\"" => [["--cc=cc -mcpu=native"], {}],
   "--int-overflow=wrap" => [%w[--int-overflow=wrap], {}],
-  "GCしきい値 4MB" => [[], gc.(4096)],
-  "GCしきい値 16MB" => [[], gc.(16_384)],
-  "GCしきい値 64MB" => [[], gc.(65_536)],
+  "SPINEL_GC_THRESHOLD_KB=16384" => [[], { "SPINEL_GC_THRESHOLD_KB" => "16384" }],
+  "SPINEL_GC_HEADROOM_KB=4096" => [[], headroom.(4096)],
   "--rbs" => [rbs, {}],
-  "--rbs とGCしきい値 16MB" => [rbs, gc.(16_384)],
-  "--rbs とGCしきい値 16MB と -O 3" => [rbs + %w[-O 3], gc.(16_384)]
+  "--rbs と SPINEL_GC_HEADROOM_KB=1024" => [rbs, headroom.(1024)],
+  "--rbs と SPINEL_GC_HEADROOM_KB=4096" => [rbs, headroom.(4096)],
+  "--rbs と SPINEL_GC_HEADROOM_KB=16384" => [rbs, headroom.(16_384)]
 }
 
 FileUtils.mkdir_p("build/tune")

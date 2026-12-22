@@ -26,5 +26,17 @@ Dir.mktmpdir do |dir|
     end
   end
 end
+# 書き込めるファイルの大きさを0にして、ディスクが満杯のときの代わりにする
+Dir.mktmpdir do |dir|
+  File.write("#{dir}/r", "output id\n")
+  File.write("#{dir}/e", "id\n1\n")
+  script = 'trap "" XFSZ; output=$1; shift; ulimit -f 0; exec "$@" > "$output"'
+  _, err, status = Open3.capture3("sh", "-c", script, "sh", "#{dir}/out", *ARGV, "vm", "1", "#{dir}/r", "#{dir}/e")
+  checked += 1
+  unless status.exitstatus == 1 && err.start_with?("error: cannot write output: ")
+    failures += 1
+    warn "NG 書き込みの失敗 exit=#{status.exitstatus.inspect} err=#{err[0, 200].inspect}"
+  end
+end
 puts "#{ARGV.join(" ")}: #{checked}件中#{failures}件が不一致"
 exit(checked > 0 && failures == 0 ? 0 : 1)

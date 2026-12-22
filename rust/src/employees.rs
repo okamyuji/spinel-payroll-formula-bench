@@ -9,7 +9,7 @@ const INVALID_COLUMNS: [&str; 6] = ["if", "min", "max", "lookup", "table", "outp
 
 impl Employees {
     pub fn parse_header(text: &str) -> Result<Self, String> {
-        let columns: Vec<String> = text.lines().next().unwrap_or("").split(',').map(String::from).collect();
+        let columns: Vec<String> = split_lines(text).next().unwrap_or("").split(',').map(String::from).collect();
         if columns[0] != "id" {
             return Err("employees:1: first column must be id".to_string());
         }
@@ -30,7 +30,7 @@ impl Employees {
 
     pub fn load_rows(&mut self, text: &str) -> Result<(), String> {
         let width = self.columns.len();
-        for (index, line) in text.lines().enumerate().skip(1) {
+        for (index, line) in split_lines(text).enumerate().skip(1) {
             let number = index + 1;
             if line.split(',').count() != width {
                 return Err(format!("employees:{number}: expected {width} columns"));
@@ -46,6 +46,11 @@ impl Employees {
     pub fn rows(&self) -> impl Iterator<Item = &[i64]> {
         self.values.chunks_exact(self.columns.len())
     }
+}
+
+/// 改行のあとに残るCRは1つだけ除く。
+pub fn split_lines(text: &str) -> impl Iterator<Item = &str> {
+    text.split_terminator('\n').map(|line| line.strip_suffix('\r').unwrap_or(line))
 }
 
 fn parse_integer(field: &str) -> Option<i64> {

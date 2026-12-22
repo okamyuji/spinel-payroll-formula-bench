@@ -1,0 +1,13 @@
+	table	t	1:5 	 3:7	
+x = lookup(t, id)
+output	x
+---
+id
+1
+3
+---
+id,month,x
+1,1,5
+1,2,5
+3,1,7
+3,2,7

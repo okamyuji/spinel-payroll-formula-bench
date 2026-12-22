@@ -94,6 +94,21 @@ class PayrollTest {
     }
 
     @Test
+    fun `writes the output every thousand employees`() {
+        val lines = mutableListOf<Int>()
+        val recorder = object : OutputStream() {
+            override fun write(b: Int) = error("must write in bulk")
+
+            override fun write(b: ByteArray) {
+                lines += b.count { it == '\n'.code.toByte() }
+            }
+        }
+        val employees = file("employees", "id\n" + (1..2500).joinToString("") { "$it\n" })
+        run(listOf("vm", "1", file("rules", "output id\n"), employees), recorder, PrintStream(ByteArrayOutputStream()))
+        assertEquals(listOf(1, 1000, 1000, 500), lines)
+    }
+
+    @Test
     fun `converts nanoseconds to milliseconds`() {
         assertEquals(1.5, milliseconds(1_500_000))
     }

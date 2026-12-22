@@ -72,7 +72,7 @@ func parseRules(text string, columns []string) (*program, error) {
 	number := 0
 	for line := range strings.Lines(text) {
 		number++
-		if err := parser.parseLine(line); err != nil {
+		if err := parser.parseLine(trimLineEnd(line)); err != nil {
 			return nil, fmt.Errorf("rules:%d: %w", number, err)
 		}
 	}
@@ -83,7 +83,7 @@ func parseRules(text string, columns []string) (*program, error) {
 }
 
 func (r *ruleParser) parseLine(line string) error {
-	words := strings.Fields(line)
+	words := strings.FieldsFunc(line, isSpace)
 	switch {
 	case len(words) == 0 || words[0][0] == '#':
 		return nil
@@ -161,7 +161,7 @@ func (r *ruleParser) parseRule(line string) error {
 
 func tokenize(line string) []string {
 	var tokens []string
-	for line = strings.TrimSpace(line); line != ""; line = strings.TrimSpace(line) {
+	for line = strings.TrimLeftFunc(line, isSpace); line != ""; line = strings.TrimLeftFunc(line, isSpace) {
 		length := 1
 		if isNameStart(line[0]) {
 			length = nameLength(line)

@@ -5,7 +5,7 @@ module Payroll
     attr_reader :columns, :values, :count
 
     def initialize(text)
-      @lines = text.lines(chomp: true)
+      @lines = Payroll.split_lines(text)
       @columns = @lines.empty? ? [""] : @lines[0].split(",", -1)
       @values = []
       @count = 0
@@ -20,7 +20,8 @@ module Payroll
       width = @columns.size
       number = 1
       while number < @lines.size
-        fields = @lines[number].split(",", -1)
+        line = @lines[number]
+        fields = line.empty? ? [""] : line.split(",", -1)
         number += 1
         raise Error, "employees:#{number}: expected #{width} columns" unless fields.size == width
 

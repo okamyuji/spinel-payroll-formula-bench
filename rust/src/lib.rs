@@ -6,6 +6,7 @@ mod rules;
 mod tree;
 mod vm;
 
+use std::fmt::NumBuffer;
 use std::fs;
 use std::io::{self, BufWriter, Write};
 use std::time::{Duration, Instant};
@@ -68,14 +69,16 @@ fn read(path: &str) -> Result<String, String> {
 fn write(stdout: &mut dyn Write, outputs: &[String], employees: &Employees, months: i64, results: &[i64]) -> io::Result<()> {
     let mut out = BufWriter::with_capacity(1 << 16, stdout);
     writeln!(out, "id,month,{}", outputs.join(","))?;
+    let mut digits = NumBuffer::new();
     let mut payslips = results.chunks_exact(outputs.len());
     for row in employees.rows() {
         for (month, payslip) in (1..=months).zip(&mut payslips) {
-            write!(out, "{},{month}", row[0])?;
-            for value in payslip {
-                write!(out, ",{value}")?;
+            out.write_all(row[0].format_into(&mut digits).as_bytes())?;
+            for value in [&month].into_iter().chain(payslip) {
+                out.write_all(b",")?;
+                out.write_all(value.format_into(&mut digits).as_bytes())?;
             }
-            writeln!(out)?;
+            out.write_all(b"\n")?;
         }
     }
     out.flush()

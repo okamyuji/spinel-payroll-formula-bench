@@ -1,0 +1,8 @@
+output id
+---
+id
+1
+---
+id,month,id
+1,1,1
+1,2,1

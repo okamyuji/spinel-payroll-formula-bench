@@ -1,0 +1,8 @@
+output id
+---
+id
+1
+
+2
+---
+error: employees:3: invalid integer in id

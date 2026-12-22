@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::arith::BinaryOp;
-use crate::employees::{is_digits, is_name, is_name_char, is_name_start};
+use crate::employees::{is_digits, is_name, is_name_char, is_name_start, split_lines};
 
 pub enum Node {
     Const(i64),
@@ -35,6 +35,7 @@ pub struct Program {
     pub outputs: Vec<String>,
 }
 
+const SPACES: [char; 2] = [' ', '\t'];
 const FUNCTIONS: [&str; 4] = ["if", "min", "max", "lookup"];
 
 type Parsed<T> = Result<T, String>;
@@ -57,7 +58,7 @@ pub fn parse(text: &str, columns: &[String]) -> Parsed<Program> {
         program,
         table_numbers: HashMap::new(),
     };
-    for (index, line) in text.lines().enumerate() {
+    for (index, line) in split_lines(text).enumerate() {
         parser
             .parse_line(line)
             .map_err(|message| format!("rules:{}: {message}", index + 1))?;
@@ -75,7 +76,7 @@ struct Parser {
 
 impl Parser {
     fn parse_line(&mut self, line: &str) -> Parsed<()> {
-        let words: Vec<&str> = line.split_whitespace().collect();
+        let words: Vec<&str> = line.split(SPACES).filter(|word| !word.is_empty()).collect();
         match words.first() {
             None => Ok(()),
             Some(word) if word.starts_with('#') => Ok(()),
@@ -242,7 +243,7 @@ struct Tokens<'a> {
 impl<'a> Tokens<'a> {
     /// 行の終わりでは空文字列を返す。
     fn peek(&self) -> &'a str {
-        let text = self.rest.trim_start();
+        let text = self.rest.trim_start_matches(SPACES);
         let Some(first) = text.chars().next() else { return "" };
         let end = if is_name_start(first) {
             text.find(|c| !is_name_char(c))
@@ -256,7 +257,7 @@ impl<'a> Tokens<'a> {
 
     fn advance(&mut self) -> &'a str {
         let token = self.peek();
-        self.rest = &self.rest.trim_start()[token.len()..];
+        self.rest = &self.rest.trim_start_matches(SPACES)[token.len()..];
         token
     }
 
