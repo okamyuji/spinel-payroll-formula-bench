@@ -18,8 +18,7 @@ module Payroll
     end
 
     def calculate(employees, months)
-      results = [0]
-      results.clear
+      results = [0].clear
       employees.count.times do |row|
         (1..months).each { |month| payslip(employees, row, month, results) }
       end
@@ -48,15 +47,28 @@ module Payroll
     end
 
     def run_rules(slots, first)
-      code = @compiler.code
       starts = @compiler.starts
       rule = 0
-      last = starts.size - 1
-      while rule < last
+      while rule < starts.size - 1
         @rule = rule
-        slots[first + rule] = execute(code, @stack, slots, starts[rule], starts[rule + 1])
+        slots[first + rule] = execute(@compiler.code, @stack, slots, starts[rule], starts[rule + 1])
         rule += 1
       end
+    end
+
+    def compare(left, right)
+      left > right ? 1 : 0
+    end
+
+    # Spinelは[left, right].minで毎回配列を作る
+    def smaller(left, right)
+      greater = left > right
+      greater ? right : left
+    end
+
+    def larger(left, right)
+      greater = left > right
+      greater ? left : right
     end
 
     def execute(code, stack, slots, position, stop)
@@ -84,13 +96,13 @@ module Payroll
           stack[top] = stack[top] / stack[top + 1]
         when 6 # gt
           top -= 1
-          stack[top] = stack[top] > stack[top + 1] ? 1 : 0
+          stack[top] = compare(stack[top], stack[top + 1])
         when 7 # min
           top -= 1
-          stack[top] = [stack[top], stack[top + 1]].min
+          stack[top] = smaller(stack[top], stack[top + 1])
         when 8 # max
           top -= 1
-          stack[top] = [stack[top], stack[top + 1]].max
+          stack[top] = larger(stack[top], stack[top + 1])
         when 9 # jump if zero
           top -= 1
           position = argument - 2 if stack[top + 1].zero?
