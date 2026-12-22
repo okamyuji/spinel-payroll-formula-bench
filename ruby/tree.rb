@@ -1,11 +1,14 @@
+# frozen_string_literal: true
+
 module Payroll
+  # 構文木をたどり、変数を名前で引く実装
   class Tree
     def initialize(program)
       @program = program
       @tables = program.tables
       @id = 0
       @month = 0
-      @rule = ""
+      @rule = ''
     end
 
     def calculate(employees, months)
@@ -23,38 +26,55 @@ module Payroll
     private
 
     def payslip(employees, row, month, results)
-      columns = @program.columns
-      env = {}
-      columns.each_with_index { |name, i| env[name] = employees.values[row * columns.size + i] }
-      env["month"] = month
       @id = employees.id(row)
       @month = month
+      # 空の{}を別のメソッドに渡すと、Spinelは値の型を決められない
+      env = { 'month' => month }
+      load_columns(employees, row, env)
+      run_rules(env)
+      @program.outputs.each { |name| results << env[name] }
+    end
+
+    def load_columns(employees, row, env)
+      columns = @program.columns
+      base = row * columns.size
+      columns.each_with_index { |name, i| env[name] = employees.values[base + i] }
+    end
+
+    def run_rules(env)
       @program.rule_names.each_with_index do |name, i|
         @rule = name
         env[name] = evaluate(@program.roots[i], env)
       end
-      @program.outputs.each { |name| results << env[name] }
     end
 
     def evaluate(node, env)
-      case node.op
+      case node.kind
       when :const then node.value
       when :var then env[node.name]
-      when :add then evaluate(node.a, env) + evaluate(node.b, env)
-      when :sub then evaluate(node.a, env) - evaluate(node.b, env)
-      when :mul then evaluate(node.a, env) * evaluate(node.b, env)
-      when :div then evaluate(node.a, env) / evaluate(node.b, env)
-      when :if then evaluate(node.a, env) != 0 ? evaluate(node.b, env) : evaluate(node.c, env)
-      when :lookup then @tables[node.value].lookup(evaluate(node.a, env))
-      else choose(node.op, evaluate(node.a, env), evaluate(node.b, env))
+      when :if then evaluate(evaluate(node.first, env).zero? ? node.third : node.second, env)
+      when :lookup then @tables[node.value].lookup(evaluate(node.first, env))
+      else binary(node, env)
       end
     end
 
-    def choose(op, x, y)
-      case op
-      when :gt then x > y ? 1 : 0
-      when :min then x < y ? x : y
-      else x > y ? x : y
+    def binary(node, env)
+      left = evaluate(node.first, env)
+      right = evaluate(node.second, env)
+      case node.kind
+      when :add then left + right
+      when :sub then left - right
+      when :mul then left * right
+      when :div then left / right
+      else choose(node.kind, left, right)
+      end
+    end
+
+    def choose(kind, left, right)
+      case kind
+      when :gt then left > right ? 1 : 0
+      when :min then [left, right].min
+      else [left, right].max
       end
     end
   end

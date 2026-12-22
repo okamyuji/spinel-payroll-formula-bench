@@ -2,7 +2,10 @@ module Payroll
   class Tree
     def calculate: (Employees, Integer) -> Array[Integer]
     def payslip: (Employees, Integer, Integer, Array[Integer]) -> void
+    def load_columns: (Employees, Integer, Hash[String, Integer]) -> void
+    def run_rules: (Hash[String, Integer]) -> void
     def evaluate: (Node, Hash[String, Integer]) -> Integer
+    def binary: (Node, Hash[String, Integer]) -> Integer
     def choose: (Symbol, Integer, Integer) -> Integer
   end
 end

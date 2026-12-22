@@ -1,32 +1,51 @@
-require_relative "rules"
-require_relative "employees"
-require_relative "tree"
-require_relative "vm"
+# frozen_string_literal: true
 
+# 給与計算の入口と、各ファイルが共有する定義
 module Payroll
-  USAGE = "usage: payroll tree|vm MONTHS RULES EMPLOYEES"
-  ROWS_PER_CHUNK = 1000
+  # 利用者に見せるエラー
+  class Error < StandardError; end
 
-  def self.run(argv, &block)
+  NAME = /\A[a-z_][a-z0-9_]*\z/
+  FUNCTIONS = %w[if min max lookup].freeze
+  USAGE = 'usage: payroll tree|vm MONTHS RULES EMPLOYEES'
+
+  def self.run(argv, &)
     raise Error, USAGE unless argv.size == 4 && argv[0].match?(/\A(tree|vm)\z/) && argv[1].match?(/\A([1-9]|1[0-2])\z/)
 
-    months = argv[1].to_i
-    started = now
-    rules_text = read(argv[2])
-    employees = Employees.new(read(argv[3]))
+    process(argv[0], argv[1].to_i, argv[2], argv[3], &)
+  end
+
+  def self.process(engine, months, rules_path, employees_path, &)
+    times = [now]
+    rules_text = read(rules_path)
+    employees = Employees.new(read(employees_path))
+    program = parse(rules_text, employees)
+    times << now
+    results = calculate(engine, program, employees, months)
+    times << now
+    Writer.new(program.outputs, employees, months, results).write(&)
+    report(engine, times, now)
+  end
+
+  def self.parse(rules_text, employees)
     program = RuleParser.new(employees.columns).parse(rules_text)
     employees.load_rows
-    loaded = now
-    if argv[0] == "tree"
-      name = "tree"
-      results = Tree.new(program).calculate(employees, months)
+    program
+  end
+
+  def self.calculate(engine, program, employees, months)
+    if engine == 'tree'
+      Tree.new(program).calculate(employees, months)
     else
-      name = "vm"
-      results = VM.new(program).calculate(employees, months)
+      VM.new(program).calculate(employees, months)
     end
-    evaluated = now
-    write(program.outputs, employees, months, results, &block)
-    format("engine=%s load_ms=%.1f eval_ms=%.1f write_ms=%.1f", name, loaded - started, evaluated - loaded, now - evaluated)
+  end
+
+  def self.report(engine, times, finished)
+    load = (times[1] - times[0]).round(1)
+    eval = (times[2] - times[1]).round(1)
+    write = (finished - times[2]).round(1)
+    "engine=#{engine} load_ms=#{load} eval_ms=#{eval} write_ms=#{write}"
   end
 
   def self.now
@@ -39,26 +58,14 @@ module Payroll
     raise Error, "cannot read #{path}"
   end
 
-  def self.write(outputs, employees, months, results)
-    width = outputs.size
-    buffer = +"id,month,"
-    buffer << outputs.join(",") << "\n"
-    position = 0
-    employees.count.times do |row|
-      id = employees.id(row).to_s
-      month = 1
-      while month <= months
-        buffer << id << "," << month.to_s
-        width.times { |i| buffer << "," << results[position + i].to_s }
-        buffer << "\n"
-        position += width
-        month += 1
-      end
-      if row % ROWS_PER_CHUNK == ROWS_PER_CHUNK - 1
-        yield buffer
-        buffer = +""
-      end
-    end
-    yield buffer
+  # 改行のあとに残るCRは1つだけ除く
+  def self.split_lines(text)
+    text.each_line.map { |line| line.delete_suffix("\n").delete_suffix("\r") }
   end
 end
+
+require_relative 'rules'
+require_relative 'employees'
+require_relative 'tree'
+require_relative 'vm'
+require_relative 'writer'
