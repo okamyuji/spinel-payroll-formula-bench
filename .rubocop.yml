@@ -4,7 +4,7 @@ AllCops:
   Exclude:
     - build/**/*
 
-# 命令の分岐を別メソッドに分けると計算が1.4〜1.7倍に延びるので、VM#executeだけ1つにまとめる
+# 命令の分岐を別メソッドに分けると計算が1.3〜1.7倍に延びるので、VM#executeだけ1つにまとめる
 Metrics/AbcSize:
   AllowedMethods: [execute]
 Metrics/CyclomaticComplexity:

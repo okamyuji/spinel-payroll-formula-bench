@@ -5,11 +5,11 @@ require_relative 'payroll'
 begin
   timing = Payroll.run(ARGV) { |chunk| $stdout.write(chunk) }
   $stdout.flush
-  warn timing
+  $stderr.write("#{timing}\n")
 rescue Payroll::Error => e
-  warn "error: #{e.message}"
+  $stderr.write("error: #{e.message}\n")
   exit 1
 rescue SystemCallError => e
-  warn "error: cannot write output: #{e.message}"
+  $stderr.write("error: cannot write output: #{e.message}\n")
   exit 1
 end
